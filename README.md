@@ -1,17 +1,7 @@
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Dev as Developer / User
-    participant EC2 as Amazon EC2
-    participant CT as AWS CloudTrail
-    participant EB_Event as EventBridge (Event Rule)
-    participant EB_Cron as EventBridge (Schedule Rule)
-    participant Tagger as Lambda (cloud-janitor-ec2-tagger)
-    participant AutoStop as Lambda (cloud-janitor-ec2-autostop)
-    participant SNS as Amazon SNS (CloudJanitor-Alerts)
-    participant Forwarder as Lambda (telegramforwarder)
-    actor TG as Telegram Chat
-
+    
     box "1. Real-Time Detection (Event-Driven)"
         participant Dev
         participant EC2
