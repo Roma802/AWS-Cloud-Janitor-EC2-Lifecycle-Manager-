@@ -12,7 +12,7 @@ sequenceDiagram
     participant Forwarder as Lambda (telegramforwarder)
     actor TG as Telegram Chat
 
-    box 1. Real-Time Detection (Event-Driven)
+    box "1. Real-Time Detection (Event-Driven)"
         participant Dev
         participant EC2
         participant CT
@@ -20,13 +20,13 @@ sequenceDiagram
         participant Tagger
     end
 
-    box 2. Notification Pipeline
+    box "2. Notification Pipeline"
         participant SNS
         participant Forwarder
         participant TG
     end
 
-    box 3. Scheduled Enforcement
+    box "3. Scheduled Enforcement"
         participant EB_Cron
         participant AutoStop
     end
