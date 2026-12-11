@@ -22,12 +22,4 @@ sequenceDiagram
     Tagger->>EC2: DescribeInstances (Fetch Tags)
     EC2-->>Tagger: Instance Metadata & Tags
 
-    alt Missing TTL Tag
-        Tagger->>EC2: CreateTags (Janitor_Status = Missing_TTL_Warning)
-        Tagger->>SNS: Publish Warning Message
-        SNS->>Forwarder: Trigger via SNS Subscription
-        Forwarder->>TG: Send Telegram Alert (Markdown / HTML)
-    else Has TTL Tag
-        Note over Tagger: Log TTL info and skip tagging
-    end
 ```
