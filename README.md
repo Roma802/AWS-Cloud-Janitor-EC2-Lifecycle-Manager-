@@ -2,26 +2,18 @@
 sequenceDiagram
     autonumber
 
-    box rgb(227,242,253) 1. Real-Time Detection
-        actor Dev as Developer / User
-        participant EC2 as Amazon EC2
-        participant CT as AWS CloudTrail
-        participant EB_Event as EventBridge (Event Rule)
-        participant Tagger as Lambda (cloud-janitor-ec2-tagger)
-    end
+    actor Dev as Developer / User
+    participant EC2 as Amazon EC2
+    participant CT as AWS CloudTrail
+    participant EB_Event as EventBridge (Event Rule)
+    participant Tagger as Lambda (cloud-janitor-ec2-tagger)
+    participant SNS as Amazon SNS (CloudJanitor-Alerts)
+    participant Forwarder as Lambda (telegramforwarder)
+    actor TG as Telegram Chat
+    participant EB_Cron as EventBridge (Schedule Rule)
+    participant AutoStop as Lambda (cloud-janitor-ec2-autostop)
 
-    box rgb(232,245,233) 2. Notification Pipeline
-        participant SNS as Amazon SNS (CloudJanitor-Alerts)
-        participant Forwarder as Lambda (telegramforwarder)
-        actor TG as Telegram Chat
-    end
-
-    box rgb(255,243,224) 3. Scheduled Enforcement
-        participant EB_Cron as EventBridge (Schedule Rule)
-        participant AutoStop as Lambda (cloud-janitor-ec2-autostop)
-    end
-
-    %% Flow 1: Real-time detection on instance launch
+    %% 1. Real-Time Detection
     Dev->>EC2: Launch EC2 Instance (RunInstances)
     EC2->>CT: Log API Event (RunInstances)
     CT->>EB_Event: Stream Event Log
@@ -39,14 +31,14 @@ sequenceDiagram
         Note over Tagger: Log TTL info and skip tagging
     end
 
-    %% Flow 2: Scheduled enforcement and stop
-    Note over EB_Cron: Periodic Schedule (e.g. every 30m / hourly)
+    %% 2. Scheduled Enforcement (3. Scheduled Enforcement)
+    Note over EB_Cron: Periodic Schedule (every 30m / hourly)
     EB_Cron->>AutoStop: Scheduled Cron Trigger
     AutoStop->>EC2: DescribeInstances (Filter: running)
     EC2-->>AutoStop: List of Running Instances
 
     loop Evaluate Active Instances
-        Note over AutoStop: Check Janitor_Status == Missing_TTL_Warning<br/>and verify grace period<br/>OR parse TTL and compare with current time (UTC)
+        Note over AutoStop: Check Janitor_Status == Missing_TTL_Warning and grace period OR compare TTL with UTC
     end
 
     alt Non-Compliant / Expired Instances Found
