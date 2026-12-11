@@ -30,15 +30,4 @@ sequenceDiagram
     else Has TTL Tag
         Note over Tagger: Log TTL info and skip tagging
     end
-
-    %% 2. Scheduled Enforcement (3. Scheduled Enforcement)
-    Note over EB_Cron: Periodic Schedule (every 30m / hourly)
-    EB_Cron->>AutoStop: Scheduled Cron Trigger
-    AutoStop->>EC2: DescribeInstances (Filter: running)
-    EC2-->>AutoStop: List of Running Instances
-
-    loop Evaluate Active Instances
-        Note over AutoStop: Check Janitor_Status == Missing_TTL_Warning and grace period OR compare TTL with UTC
-    end
-
 ```
