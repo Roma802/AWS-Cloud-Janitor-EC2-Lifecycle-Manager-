@@ -41,13 +41,4 @@ sequenceDiagram
         Note over AutoStop: Check Janitor_Status == Missing_TTL_Warning and grace period OR compare TTL with UTC
     end
 
-    alt Non-Compliant / Expired Instances Found
-        AutoStop->>EC2: StopInstances (Batch Execution)
-        AutoStop->>EC2: CreateTags (Janitor_Status = Stopped_No_TTL / Stopped_TTL_Expired)
-        AutoStop->>SNS: Publish Alert Message
-        SNS->>Forwarder: Trigger via SNS Subscription
-        Forwarder->>TG: Send Telegram Notification
-    else Cloud Clean
-        Note over AutoStop: No action required
-    end
 ```
